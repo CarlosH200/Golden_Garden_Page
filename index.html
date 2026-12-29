@@ -4,140 +4,117 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Golden Garden | Jardín de Eventos</title>
-
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
 <link rel="stylesheet" href="css/style.css"/>
 </head>
-
 <body>
 
 <header id="header">
   <nav class="navbar">
-    <img src="src/assets/GoldenGardenDarckTheme.png" class="LogoEmpresanav"/>
-
+    <img src="src/assets/GoldenGardenDarckTheme.png" class="LogoEmpresanav" alt="Golden Garden"/>
     <div class="menu" id="menu">
       <a href="#inicio">Inicio</a>
-      <a href="#Instalaciones">Instalaciones</a>
-      <a href="#galeria">Galería</a>
+      <a href="#catalogo">Catálogo</a>
       <a href="#ubicacion">Ubicación</a>
       <a href="#contacto">Contacto</a>
     </div>
-
-    <div class="menu-toggle" id="menu-toggle">
-      <i class="fa-solid fa-bars"></i>
-    </div>
+    <div class="menu-toggle" id="menu-toggle"><i class="fa-solid fa-bars"></i></div>
   </nav>
 </header>
 
-<!-- HERO -->
 <section class="hero" id="inicio">
   <div class="hero-overlay"></div>
-
   <div class="hero-content">
-    <img src="src/assets/GoldenGardenDarckTheme.png" class="LogoEmpresa"/>
-
- <h1>Creamos recuerdos <span>dorados</span> que perduran para siempre.</h1>
-<p class="pfraseInicio"></p>
-
-    <a href="#contacto" class="btn-primary">Cotizar Evento</a>
-  </div>
-</section>
-
-<!-- Instalaciones -->
-<section class="section-dark" id="Instalaciones">
-  <h2>Nuestras Instalaciones</h2>
-
-  <div class="cards">
-    <div class="card">
-      <img src="src/assets/lib/imggg01.jpg">
-      <div class="card-overlay">
-        <h3>Elegancia en cada rincón</h3>
-        <p>Diseño moderno y ambiente exclusivo.</p>
-      </div>
-    </div>
-
-    <div class="card">
-      <img src="src/assets/lib/imggg02.jpg">
-      <div class="card-overlay">
-        <h3>Naturaleza y diseño</h3>
-        <p>Frescura y estilo en equilibrio.</p>
-      </div>
-    </div>
-
-    <div class="card">
-      <img src="src/assets/lib/imggg03.jpg">
-      <div class="card-overlay">
-        <h3>Detalles que destacan</h3>
-        <p>Comodidad y estética en cada elemento.</p>
-      </div>
-    </div>
-  </div>
-
-    <div class="card">
-      <img src="src/assets/lib/imggg04.jpg">
-      <div class="card-overlay">
-        <h3>Un espacio que se transforma</h3>
-        <p>Versátil, amplio y lleno de vida.</p>
-      </div>
+    <img src="src/assets/GoldenGardenDarckTheme.png" class="LogoEmpresa" alt="Golden Garden"/>
+    <h1>Creamos recuerdos <span>dorados</span> que perduran para siempre.</h1>
+    <p class="pfraseInicio">Un espacio único para tus momentos más importantes.</p>
+    <div class="hero-actions">
+      <a href="#contacto" class="btn-primary">Cotizar Evento</a>
+      <a href="#catalogo" class="btn-secondary">Ver instalaciones</a>
     </div>
   </div>
 </section>
 
-<!-- GALERÍA -->
-<section class="section-light" id="galeria">
-  <h2>Eventos Realizados</h2>
-
-  <div class="gallery">
-    <img src="https://www.trajesguzman.com/media/1662/boda-traje-novios-jardines.jpg">
-    <img src="https://i.pinimg.com/originals/3b/b6/2b/3bb62b3a161306ffa21f80a2e27fe62c.jpg">
-    <img src="https://virgilipaisajismo.com/wp-content/uploads/fiesta-jardin.jpg">
-    <img src="https://cdn0.bodas.com.mx/vendor/5910/3_2/960/jpg/img-2553-comprimido_5_105910.jpeg">
+<div class="filter-bar" id="filter-bar">
+  <div class="filter-inner">
+    <button class="filter-pill active" data-filter="all">Todo</button>
   </div>
-</section>
+</div>
 
-<!-- UBICACIÓN -->
-<section class="section-dark" id="ubicacion">
+<main id="catalogo" class="catalog">
+  <div id="cards-container" class="cards-grid"></div>
+  <p id="catalog-empty" class="catalog-empty hidden">No hay contenido disponible aún.</p>
+</main>
+
+<section class="section-location" id="ubicacion">
   <h2>Ubicación</h2>
-  <div class="mapa">
-    <iframe
-      src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3858.1622439893235!2d-90.98676189999999!3d14.759887700000004!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x858945c0d783acff%3A0x494cb555198f0c17!2sGolden%20Garden%20Jardin%20de%20Eventos!5e0!3m2!1ses!2sgt!4v1769192792254!5m2!1ses!2sgt"
-      loading="lazy">
-    </iframe>
+  <div class="location-layout">
+    <div class="mapa">
+      <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3858.1622439893235!2d-90.98676189999999!3d14.759887700000004!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x858945c0d783acff%3A0x494cb555198f0c17!2sGolden%20Garden%20Jardin%20de%20Eventos!5e0!3m2!1ses!2sgt!4v1769192792254!5m2!1ses!2sgt" loading="lazy"></iframe>
+    </div>
+    <aside class="location-info">
+      <h3>Golden Garden</h3>
+      <p class="location-tag">Jardín de Eventos</p>
+      <ul>
+        <li><i class="fa-solid fa-location-dot"></i> Guatemala</li>
+        <li><i class="fa-regular fa-clock"></i> Lun – Dom · 8:00 – 20:00</li>
+        <li><i class="fa-solid fa-phone"></i> +502 5277 4798</li>
+      </ul>
+      <a class="btn-primary" target="_blank" href="https://www.google.com/maps/dir/?api=1&destination=14.7598877,-90.9867619">Cómo llegar</a>
+    </aside>
   </div>
 </section>
 
-<!-- CONTACTO -->
-<section class="section-light" id="contacto">
+<section class="section-contact" id="contacto">
   <h2>Contáctanos</h2>
-
-  <form action="mailto:goldengarden@gmail.com" method="post" enctype="text/plain">
-    <input type="text" name="nombre" placeholder="Nombre" required>
-    <input type="email" name="correo" placeholder="Correo" required>
-    <input type="tel" name="telefono" placeholder="Teléfono" required>
-
-    <select name="tipo_solicitud" required>
-      <option disabled selected>Tipo de solicitud</option>
-      <option>Cotización de evento</option>
-      <option>Decoración</option>
-      <option>Mobiliario</option>
-      <option>Otros</option>
-    </select>
-
-    <textarea name="mensaje" placeholder="Mensaje"></textarea>
-
-    <button type="submit">Enviar mensaje</button>
-  </form>
+  <div class="contact-layout">
+    <div class="contact-info">
+      <h3>Hablemos de tu evento</h3>
+      <p>Escríbenos y te responderemos lo antes posible para cotizar tu evento en Golden Garden.</p>
+      <ul>
+        <li><i class="fa-brands fa-whatsapp"></i> +502 5277 4798</li>
+        <li><i class="fa-regular fa-envelope"></i> goldengarden@gmail.com</li>
+      </ul>
+    </div>
+    <form id="contact-form">
+      <input type="text" name="nombre" placeholder="Nombre" required>
+      <input type="email" name="correo" placeholder="Correo" required>
+      <input type="tel" name="telefono" placeholder="Teléfono" required>
+      <select name="tipo_solicitud" required>
+        <option disabled selected>Tipo de solicitud</option>
+        <option>Cotización de evento</option>
+        <option>Decoración</option>
+        <option>Mobiliario</option>
+        <option>Otros</option>
+      </select>
+      <textarea name="mensaje" placeholder="Mensaje"></textarea>
+      <button type="submit">Enviar mensaje</button>
+    </form>
+  </div>
 </section>
 
-<a class="whatsapp" href="https://wa.me/50252774798" target="_blank">
-<i class="fa-brands fa-whatsapp"></i>
-</a>
+<a class="whatsapp" href="https://wa.me/50252774798" target="_blank"><i class="fa-brands fa-whatsapp"></i></a>
 
 <footer>
-© 2026 Golden Garden | Jardín de Eventos
+  <span>© 2026 Golden Garden | Jardín de Eventos</span>
+  <button id="admin-trigger" class="admin-trigger" title="Administración"><i class="fa-solid fa-lock"></i></button>
 </footer>
 
-<script src="js/main.js"></script>
+<div id="admin-modal" class="modal hidden">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 id="admin-title">Iniciar sesión</h3>
+      <button id="modal-close" class="modal-close">&times;</button>
+    </div>
+    <div id="admin-body"></div>
+  </div>
+</div>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="js/main.js"></script>
+<script src="js/admin.js"></script>
 </body>
 </html>
