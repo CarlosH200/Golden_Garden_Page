@@ -100,20 +100,11 @@ function createCategorySection(name, cards, index) {
   const heading = document.createElement('header');
   heading.className = 'category-heading';
 
-  const headingCopy = document.createElement('div');
-  const eyebrow = document.createElement('span');
-  eyebrow.className = 'category-eyebrow';
-  eyebrow.textContent = `APARTADO ${String(index + 1).padStart(2, '0')}`;
-
   const title = document.createElement('h3');
   title.id = `category-title-${index}`;
   title.textContent = name;
-  headingCopy.append(eyebrow, title);
 
-  const count = document.createElement('span');
-  count.className = 'category-count';
-  count.textContent = `${cards.length} ${cards.length === 1 ? 'tarjeta' : 'tarjetas'}`;
-  heading.append(headingCopy, count);
+  heading.appendChild(title);
   section.appendChild(heading);
 
   if (cards.length) {

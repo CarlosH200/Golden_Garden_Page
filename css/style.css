@@ -2172,33 +2172,27 @@ footer {
 }
 .category-heading {
   display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: 18px;
+  align-items: center;
   margin-bottom: 22px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-}
-.category-eyebrow {
-  color: var(--gold);
-  font-size: 0.65rem;
-  font-weight: 700;
-  letter-spacing: 1.5px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid rgba(228, 180, 68, 0.2);
 }
 .category-heading h3 {
-  margin-top: 7px;
+  position: relative;
   color: var(--white);
-  font-size: clamp(1.45rem, 2.5vw, 2rem);
-  font-weight: 500;
-  letter-spacing: -0.5px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.65rem, 2.8vw, 2.25rem);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
 }
-.category-count {
-  flex: 0 0 auto;
-  padding: 7px 11px;
-  border: 1px solid rgba(228, 180, 68, 0.18);
-  border-radius: 999px;
-  color: var(--text-muted);
-  font-size: 0.72rem;
+.category-heading h3::after {
+  display: block;
+  width: 46px;
+  height: 2px;
+  margin-top: 10px;
+  background: var(--gold);
+  content: "";
 }
 .category-empty {
   padding: 22px;
@@ -2552,12 +2546,6 @@ footer {
 }
 
 @media (max-width: 768px) {
-  .category-heading {
-    align-items: flex-start;
-  }
-  .category-count {
-    margin-top: 3px;
-  }
   .admin-category-group {
     padding: 15px;
   }
@@ -2618,13 +2606,6 @@ footer {
 }
 
 @media (max-width: 480px) {
-  .category-heading {
-    gap: 10px;
-  }
-  .category-count {
-    padding: 6px 8px;
-    font-size: 0.64rem;
-  }
   .admin-category-actions .admin-btn {
     padding: 8px 10px;
     font-size: 0.72rem;
