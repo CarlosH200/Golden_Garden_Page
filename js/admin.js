@@ -23,6 +23,7 @@ adminModal.addEventListener('click', e => {
 
 // ---------- Login ----------
 function showLoginForm() {
+  adminModal.classList.remove('admin-mode');
   adminTitle.textContent = 'Iniciar sesión';
   adminBody.innerHTML = `
     <div class="admin-login">
@@ -30,10 +31,6 @@ function showLoginForm() {
       <h4>Bienvenido</h4>
       <p>Inicia sesión para administrar las clasificaciones y tarjetas del catálogo.</p>
       <div class="admin-form">
-        <button class="admin-google-btn" id="google-login-btn">
-          <i class="fa-brands fa-google"></i> Continuar con Google
-        </button>
-        <div class="admin-login-divider"><span>o ingresa con tu correo</span></div>
         <label for="login-email">Correo electrónico</label>
         <input type="email" id="login-email" placeholder="nombre@ejemplo.com" autocomplete="username">
         <label for="login-password">Contraseña</label>
@@ -42,26 +39,6 @@ function showLoginForm() {
         <p id="login-error" class="admin-login-error" role="alert"></p>
       </div>
     </div>`;
-  document.getElementById('google-login-btn').addEventListener('click', async () => {
-    const errorMessage = document.getElementById('login-error');
-    errorMessage.textContent = '';
-    const provider = new firebase.auth.GoogleAuthProvider();
-    provider.setCustomParameters({ prompt: 'select_account' });
-
-    try {
-      await auth.signInWithPopup(provider);
-    } catch (err) {
-      console.error('Error al iniciar sesión con Google:', err);
-      const messages = {
-        'auth/popup-closed-by-user': 'Se cerró la ventana de Google antes de completar el acceso.',
-        'auth/popup-blocked': 'El navegador bloqueó la ventana de Google. Permite las ventanas emergentes e inténtalo de nuevo.',
-        'auth/unauthorized-domain': 'Este dominio aún no está autorizado para iniciar sesión con Google.',
-        'auth/operation-not-allowed': 'El acceso con Google aún no está habilitado en Firebase.'
-      };
-      errorMessage.textContent = messages[err.code] || 'No se pudo iniciar sesión con Google. Inténtalo de nuevo.';
-    }
-  });
-
   document.getElementById('login-btn').addEventListener('click', async () => {
     const email = document.getElementById('login-email').value;
     const pass = document.getElementById('login-password').value;
@@ -75,6 +52,7 @@ function showLoginForm() {
 
 // ---------- Panel principal ----------
 async function showAdminPanel() {
+  adminModal.classList.add('admin-mode');
   adminTitle.textContent = 'Administración';
   adminBody.innerHTML = `
     <div class="admin-workspace">
@@ -191,6 +169,47 @@ async function renderCardsList() {
   ]);
   cachedCategories = catSnap.docs.map(d => ({ id: d.id, ...d.data() }));
   const cards = cardSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+  const renderAdminCard = c => {
+    const blockCount = Array.isArray(c.blocks) ? c.blocks.length : 0;
+    return `
+      <article class="admin-card">
+        <div class="admin-card-visual">
+          ${c.coverImage
+            ? `<img data-image-source="${c.coverImage}" alt="" loading="lazy" decoding="async">`
+            : '<span><i class="fa-regular fa-image"></i></span>'}
+          <span class="admin-card-order">#${c.order || 1}</span>
+        </div>
+        <div class="admin-card-info">
+          <h4>${c.title || '(sin título)'}</h4>
+          <p>${c.subtitle || 'Sin descripción'}</p>
+          <span class="admin-card-meta"><i class="fa-regular fa-square-plus"></i> ${blockCount} ${blockCount === 1 ? 'elemento' : 'elementos'} de contenido</span>
+          <div class="admin-card-actions">
+            <button class="admin-btn admin-btn-sm" data-edit-card="${c.id}"><i class="fa-regular fa-pen-to-square"></i> Editar</button>
+            <button class="admin-icon-btn" data-del-card="${c.id}" aria-label="Eliminar ${c.title || 'tarjeta'}" title="Eliminar tarjeta"><i class="fa-regular fa-trash-can"></i></button>
+          </div>
+        </div>
+      </article>`;
+  };
+  const categorySections = cachedCategories.map(category => {
+    const categoryCards = cards.filter(c => c.categoryId === category.id);
+    return `
+      <section class="admin-category-group">
+        <div class="admin-category-heading">
+          <div>
+            <span class="admin-eyebrow">APARTADO DEL CATÁLOGO</span>
+            <h3>${category.name}</h3>
+          </div>
+          <div class="admin-category-actions">
+            <span class="admin-total">${categoryCards.length} ${categoryCards.length === 1 ? 'tarjeta' : 'tarjetas'}</span>
+            <button class="admin-btn admin-btn-sm" data-new-card-for="${category.id}"><i class="fa-solid fa-plus"></i> Agregar aquí</button>
+          </div>
+        </div>
+        ${categoryCards.length
+          ? `<div class="admin-card-grid">${categoryCards.map(renderAdminCard).join('')}</div>`
+          : '<p class="admin-empty">Este apartado aún no tiene tarjetas. Puedes agregar una aquí.</p>'}
+      </section>`;
+  }).join('');
+  const uncategorizedCards = cards.filter(c => !cachedCategories.some(category => category.id === c.categoryId));
 
   content.innerHTML = `
     <div class="admin-page-header">
@@ -203,35 +222,40 @@ async function renderCardsList() {
     </div>
     <div class="admin-panel admin-cards-panel">
       <div class="admin-panel-heading admin-panel-heading-spread">
-        <div><h3>Tarjetas publicadas</h3><p>Selecciona una para editarla o eliminarla.</p></div>
+        <div><h3>Tarjetas por apartado</h3><p>Encuentra y administra cada tarjeta dentro de su clasificación.</p></div>
         <span class="admin-total">${cards.length}</span>
       </div>
-      ${cards.length ? `<div class="admin-card-grid">${cards.map(c => {
-        const cat = cachedCategories.find(x => x.id === c.categoryId);
-        const blockCount = Array.isArray(c.blocks) ? c.blocks.length : 0;
-        return `
-          <article class="admin-card">
-            <div class="admin-card-visual">
-              ${c.coverImage
-                ? `<img src="${c.coverImage}" alt="" loading="lazy">`
-                : '<span><i class="fa-regular fa-image"></i></span>'}
-              <span class="admin-card-order">#${c.order || 1}</span>
-            </div>
-            <div class="admin-card-info">
-              <span class="admin-card-category">${cat ? cat.name : 'Sin clasificación'}</span>
-              <h4>${c.title || '(sin título)'}</h4>
-              <p>${c.subtitle || 'Sin descripción'}</p>
-              <span class="admin-card-meta"><i class="fa-regular fa-square-plus"></i> ${blockCount} ${blockCount === 1 ? 'elemento' : 'elementos'} de contenido</span>
-              <div class="admin-card-actions">
-                <button class="admin-btn admin-btn-sm" data-edit-card="${c.id}"><i class="fa-regular fa-pen-to-square"></i> Editar</button>
-                <button class="admin-icon-btn" data-del-card="${c.id}" aria-label="Eliminar ${c.title || 'tarjeta'}" title="Eliminar tarjeta"><i class="fa-regular fa-trash-can"></i></button>
-              </div>
-            </div>
-          </article>`;
-      }).join('')}</div>` : '<p class="admin-empty">Todavía no hay tarjetas. Usa “Nueva tarjeta” para crear la primera.</p>'}
+      ${categorySections || ''}
+      ${uncategorizedCards.length ? `
+        <section class="admin-category-group">
+          <div class="admin-category-heading">
+            <div><span class="admin-eyebrow">SIN CLASIFICACIÓN</span><h3>Otros contenidos</h3></div>
+            <span class="admin-total">${uncategorizedCards.length} ${uncategorizedCards.length === 1 ? 'tarjeta' : 'tarjetas'}</span>
+          </div>
+          <div class="admin-card-grid">${uncategorizedCards.map(renderAdminCard).join('')}</div>
+        </section>` : ''}
+      ${!cachedCategories.length && !cards.length ? '<p class="admin-empty">Crea una clasificación para organizar tus tarjetas.</p>' : ''}
     </div>`;
 
+  content.querySelectorAll('.admin-card-visual img[data-image-source]').forEach(image => {
+    const visual = image.closest('.admin-card-visual');
+    visual.classList.add('is-loading');
+    image.addEventListener('load', () => {
+      visual.classList.remove('is-loading', 'image-unavailable');
+      image.classList.add('is-loaded');
+    });
+    image.addEventListener('error', () => {
+      if (fallbackToOriginalImage(image)) return;
+      visual.classList.remove('is-loading');
+      visual.classList.add('image-unavailable');
+    });
+    setOptimizedImageSource(image, image.dataset.imageSource);
+  });
+
   document.getElementById('new-card-btn').addEventListener('click', () => renderCardEditor(null));
+  content.querySelectorAll('[data-new-card-for]').forEach(btn => {
+    btn.addEventListener('click', () => renderCardEditor(null, btn.dataset.newCardFor));
+  });
 
   content.querySelectorAll('[data-edit-card]').forEach(btn => {
     btn.addEventListener('click', async () => {
@@ -253,7 +277,7 @@ async function deleteCard(cardId) {
 }
 
 // ---------- Editor de tarjeta ----------
-async function renderCardEditor(card) {
+async function renderCardEditor(card, categoryId = '') {
   const content = document.getElementById('admin-content');
   editingCardId = card ? card.id : null;
   const blocks = card && card.blocks ? JSON.parse(JSON.stringify(card.blocks)) : [];
@@ -284,7 +308,7 @@ async function renderCardEditor(card) {
         <div class="admin-field">
           <label for="card-category">Clasificación</label>
           <select id="card-category">
-            ${cachedCategories.map(c => `<option value="${c.id}" ${card && card.categoryId === c.id ? 'selected' : ''}>${c.name}</option>`).join('')}
+            ${cachedCategories.map(c => `<option value="${c.id}" ${card ? card.categoryId === c.id ? 'selected' : '' : categoryId === c.id ? 'selected' : ''}>${c.name}</option>`).join('')}
           </select>
         </div>
         <div class="admin-field">
@@ -294,7 +318,7 @@ async function renderCardEditor(card) {
         <div class="admin-field admin-field-full">
           <label for="cover-url">Imagen de portada</label>
           <input type="text" id="cover-url" placeholder="src/assets/lib/nombre-imagen.jpg" value="${card ? card.coverImage || '' : 'src/assets/lib/'}">
-          <small class="admin-help">Escribe la ruta de una imagen incluida en el proyecto.</small>
+          <small class="admin-help">Escribe la ruta de una imagen del proyecto. Para fotos nuevas, ejecuta scripts/optimize-images.ps1; conserva el nombre original.</small>
         </div>
       </div>
     </section>

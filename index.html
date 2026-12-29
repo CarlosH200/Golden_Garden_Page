@@ -4,10 +4,19 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Golden Garden | Jardín de Eventos</title>
+<link rel="preload" as="image" href="src/assets/lib/optimized/imggg04.jpg" fetchpriority="high"/>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
 <link rel="stylesheet" href="css/style.css"/>
 </head>
 <body>
+
+<div id="page-loader" class="page-loader" role="status" aria-live="polite">
+  <div class="page-loader-content">
+    <img src="src/assets/GoldenGardenDarckTheme.png" alt="Golden Garden" fetchpriority="high"/>
+    <span class="page-loader-spinner" aria-hidden="true"></span>
+    <p>Cargando tu experiencia...</p>
+  </div>
+</div>
 
 <header id="header">
   <nav class="navbar">
@@ -37,20 +46,14 @@
   <a class="hero-scroll" href="#catalogo" aria-label="Desplazarse al catálogo"><i class="fa-solid fa-arrow-down"></i></a>
 </section>
 
-<div class="filter-bar" id="filter-bar" aria-label="Filtrar espacios por clasificación">
-  <div class="filter-inner">
-    <button class="filter-pill active" data-filter="all">Todo</button>
-  </div>
-</div>
-
 <main id="catalogo" class="catalog">
   <div class="catalog-heading">
     <span class="section-eyebrow">DESCUBRE GOLDEN GARDEN</span>
     <h2>Un lugar para cada celebración</h2>
     <p>Explora nuestros espacios y servicios. Encuentra el escenario ideal para tu próximo evento.</p>
   </div>
-  <div id="cards-container" class="cards-grid"></div>
-  <p id="catalog-empty" class="catalog-empty hidden">No encontramos espacios en esta clasificación.</p>
+  <div id="cards-container" class="catalog-sections"></div>
+  <p id="catalog-empty" class="catalog-empty hidden">Estamos preparando nuestro catálogo. Vuelve pronto para descubrir nuestros espacios.</p>
 </main>
 
 <section class="section-location" id="ubicacion">
