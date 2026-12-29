@@ -56,17 +56,32 @@ function renderCards() {
   catalogEmpty.classList.toggle('hidden', list.length > 0);
 
   list.forEach(card => {
+    const category = allCategories.find(c => c.id === card.categoryId);
     const el = document.createElement('div');
     el.className = 'card';
+    el.tabIndex = 0;
+    el.setAttribute('role', 'button');
+    el.setAttribute('aria-label', `Ver detalles de ${card.title || 'este espacio'}`);
     el.innerHTML = `
-      <img class="card-cover" src="${card.coverImage || ''}" alt="${card.title || ''}" loading="lazy">
+      <div class="card-visual">
+        <img class="card-cover" src="${card.coverImage || ''}" alt="${card.title || ''}" loading="lazy">
+        <span class="card-category-badge">${category ? category.name : 'Golden Garden'}</span>
+        <span class="card-visual-arrow"><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
+      </div>
       <div class="card-body">
         <h3>${card.title || ''}</h3>
         <p>${card.subtitle || ''}</p>
-        <span class="card-more">Ver más <i class="fa-solid fa-arrow-right"></i></span>
+        <span class="card-more">Descubrir espacio <i class="fa-solid fa-arrow-right"></i></span>
       </div>
     `;
-    el.addEventListener('click', () => openCardDetail(card));
+    const openDetails = () => openCardDetail(card);
+    el.addEventListener('click', openDetails);
+    el.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openDetails();
+      }
+    });
     cardsContainer.appendChild(el);
   });
 }

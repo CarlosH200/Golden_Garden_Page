@@ -25,12 +25,43 @@ adminModal.addEventListener('click', e => {
 function showLoginForm() {
   adminTitle.textContent = 'Iniciar sesión';
   adminBody.innerHTML = `
-    <div class="admin-form">
-      <input type="email" id="login-email" placeholder="Correo electrónico" style="margin-bottom:12px;">
-      <input type="password" id="login-password" placeholder="Contraseña" style="margin-bottom:12px;">
-      <button class="admin-btn" id="login-btn" style="width:100%;">Entrar</button>
-      <p id="login-error" style="color:#c0392b;font-size:0.85rem;margin-top:8px;"></p>
+    <div class="admin-login">
+      <span class="admin-login-mark"><i class="fa-solid fa-lock"></i></span>
+      <h4>Bienvenido</h4>
+      <p>Inicia sesión para administrar las clasificaciones y tarjetas del catálogo.</p>
+      <div class="admin-form">
+        <button class="admin-google-btn" id="google-login-btn">
+          <i class="fa-brands fa-google"></i> Continuar con Google
+        </button>
+        <div class="admin-login-divider"><span>o ingresa con tu correo</span></div>
+        <label for="login-email">Correo electrónico</label>
+        <input type="email" id="login-email" placeholder="nombre@ejemplo.com" autocomplete="username">
+        <label for="login-password">Contraseña</label>
+        <input type="password" id="login-password" placeholder="Tu contraseña" autocomplete="current-password">
+        <button class="admin-btn" id="login-btn">Entrar al panel</button>
+        <p id="login-error" class="admin-login-error" role="alert"></p>
+      </div>
     </div>`;
+  document.getElementById('google-login-btn').addEventListener('click', async () => {
+    const errorMessage = document.getElementById('login-error');
+    errorMessage.textContent = '';
+    const provider = new firebase.auth.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+
+    try {
+      await auth.signInWithPopup(provider);
+    } catch (err) {
+      console.error('Error al iniciar sesión con Google:', err);
+      const messages = {
+        'auth/popup-closed-by-user': 'Se cerró la ventana de Google antes de completar el acceso.',
+        'auth/popup-blocked': 'El navegador bloqueó la ventana de Google. Permite las ventanas emergentes e inténtalo de nuevo.',
+        'auth/unauthorized-domain': 'Este dominio aún no está autorizado para iniciar sesión con Google.',
+        'auth/operation-not-allowed': 'El acceso con Google aún no está habilitado en Firebase.'
+      };
+      errorMessage.textContent = messages[err.code] || 'No se pudo iniciar sesión con Google. Inténtalo de nuevo.';
+    }
+  });
+
   document.getElementById('login-btn').addEventListener('click', async () => {
     const email = document.getElementById('login-email').value;
     const pass = document.getElementById('login-password').value;
@@ -44,18 +75,49 @@ function showLoginForm() {
 
 // ---------- Panel principal ----------
 async function showAdminPanel() {
-  adminTitle.textContent = 'Panel de Administración';
+  adminTitle.textContent = 'Administración';
   adminBody.innerHTML = `
-    <div style="display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap;">
-      <button class="admin-btn" id="tab-categories">Clasificaciones</button>
-      <button class="admin-btn" id="tab-cards">Tarjetas</button>
-      <button class="admin-btn admin-btn-danger" id="logout-btn" style="margin-left:auto;">Cerrar sesión</button>
+    <div class="admin-workspace">
+      <aside class="admin-sidebar">
+        <div class="admin-brand">
+          <span class="admin-brand-icon"><i class="fa-solid fa-leaf"></i></span>
+          <div><strong>Golden Garden</strong><small>Gestión del sitio</small></div>
+        </div>
+        <p class="admin-nav-label">MENÚ PRINCIPAL</p>
+        <nav class="admin-tabs" aria-label="Secciones de administración">
+          <button class="admin-tab active" id="tab-categories">
+            <i class="fa-solid fa-layer-group"></i><span>Clasificaciones</span>
+          </button>
+          <button class="admin-tab" id="tab-cards">
+            <i class="fa-regular fa-images"></i><span>Tarjetas</span>
+          </button>
+        </nav>
+        <div class="admin-sidebar-bottom">
+          <div class="admin-session"><span class="admin-session-dot"></span>Sesión iniciada</div>
+          <button class="admin-logout" id="logout-btn"><i class="fa-solid fa-arrow-right-from-bracket"></i>Cerrar sesión</button>
+        </div>
+      </aside>
+      <main class="admin-main">
+        <div id="admin-content"></div>
+      </main>
     </div>
-    <div id="admin-content"></div>`;
+  `;
   document.getElementById('logout-btn').addEventListener('click', () => auth.signOut());
-  document.getElementById('tab-categories').addEventListener('click', renderCategories);
-  document.getElementById('tab-cards').addEventListener('click', renderCardsList);
+  document.getElementById('tab-categories').addEventListener('click', () => {
+    setActiveAdminTab('tab-categories');
+    renderCategories();
+  });
+  document.getElementById('tab-cards').addEventListener('click', () => {
+    setActiveAdminTab('tab-cards');
+    renderCardsList();
+  });
   renderCategories();
+}
+
+function setActiveAdminTab(activeId) {
+  document.querySelectorAll('.admin-tab').forEach(tab => {
+    tab.classList.toggle('active', tab.id === activeId);
+  });
 }
 
 // ---------- Clasificaciones ----------
@@ -65,19 +127,44 @@ async function renderCategories() {
   cachedCategories = snap.docs.map(d => ({ id: d.id, ...d.data() }));
 
   content.innerHTML = `
-    <div class="admin-form" style="margin-bottom:16px;">
-      <input type="text" id="new-cat-name" placeholder="Nombre de nueva clasificación" style="margin-bottom:8px;">
-      <button class="admin-btn" id="add-cat-btn">Agregar clasificación</button>
+    <div class="admin-page-header">
+      <div>
+        <span class="admin-eyebrow">ORGANIZACIÓN DEL CATÁLOGO</span>
+        <h2>Clasificaciones</h2>
+        <p>Agrupa las tarjetas para que tus visitantes encuentren fácilmente cada espacio.</p>
+      </div>
+      <div class="admin-stat"><i class="fa-solid fa-layer-group"></i><span><strong>${cachedCategories.length}</strong> ${cachedCategories.length === 1 ? 'clasificación' : 'clasificaciones'}</span></div>
     </div>
-    <div class="admin-list">
-      ${cachedCategories.map(c => `
-        <div class="admin-item">
-          <span>${c.name} (orden: ${c.order})</span>
-          <div class="actions">
-            <button class="admin-btn admin-btn-sm admin-btn-danger" data-del-cat="${c.id}">Eliminar</button>
+    <section class="admin-panel">
+      <div class="admin-panel-heading">
+        <span class="admin-panel-icon"><i class="fa-solid fa-plus"></i></span>
+        <div><h3>Crear clasificación</h3><p>Por ejemplo: Jardines, Salones o Servicios.</p></div>
+      </div>
+      <div class="admin-create-form">
+        <label for="new-cat-name">Nombre</label>
+        <input type="text" id="new-cat-name" placeholder="Ej. Jardines" maxlength="80">
+        <button class="admin-btn" id="add-cat-btn"><i class="fa-solid fa-plus"></i> Agregar</button>
+      </div>
+    </section>
+    <section class="admin-panel">
+      <div class="admin-panel-heading admin-panel-heading-spread">
+        <div><h3>Tus clasificaciones</h3><p>Estas aparecen como filtros en el catálogo.</p></div>
+        <span class="admin-total">${cachedCategories.length}</span>
+      </div>
+      <div class="admin-list">
+        ${cachedCategories.length ? cachedCategories.map(c => `
+          <div class="admin-item">
+            <div class="admin-item-leading">
+              <span class="admin-order">${String(c.order).padStart(2, '0')}</span>
+              <div class="admin-item-copy"><strong>${c.name}</strong><span>Orden de aparición: ${c.order}</span></div>
+            </div>
+            <div class="actions">
+              <button class="admin-btn admin-btn-sm admin-btn-danger" data-del-cat="${c.id}"><i class="fa-regular fa-trash-can"></i> Eliminar</button>
+            </div>
           </div>
-        </div>`).join('')}
-    </div>`;
+        `).join('') : '<p class="admin-empty">Todavía no tienes clasificaciones. Crea una arriba para empezar a organizar tus tarjetas.</p>'}
+      </div>
+    </section>`;
 
   document.getElementById('add-cat-btn').addEventListener('click', async () => {
     const name = document.getElementById('new-cat-name').value.trim();
@@ -106,21 +193,42 @@ async function renderCardsList() {
   const cards = cardSnap.docs.map(d => ({ id: d.id, ...d.data() }));
 
   content.innerHTML = `
-    <div style="margin-bottom:16px;">
-      <button class="admin-btn" id="new-card-btn">+ Nueva tarjeta</button>
+    <div class="admin-page-header">
+      <div>
+        <span class="admin-eyebrow">CONTENIDO DEL SITIO</span>
+        <h2>Tarjetas</h2>
+        <p>Administra las imágenes y la información que se muestra en el catálogo.</p>
+      </div>
+      <button class="admin-btn admin-primary-action" id="new-card-btn"><i class="fa-solid fa-plus"></i> Nueva tarjeta</button>
     </div>
-    <div class="admin-list">
-      ${cards.map(c => {
+    <div class="admin-panel admin-cards-panel">
+      <div class="admin-panel-heading admin-panel-heading-spread">
+        <div><h3>Tarjetas publicadas</h3><p>Selecciona una para editarla o eliminarla.</p></div>
+        <span class="admin-total">${cards.length}</span>
+      </div>
+      ${cards.length ? `<div class="admin-card-grid">${cards.map(c => {
         const cat = cachedCategories.find(x => x.id === c.categoryId);
+        const blockCount = Array.isArray(c.blocks) ? c.blocks.length : 0;
         return `
-          <div class="admin-item">
-            <span>${c.title || '(sin título)'} — ${cat ? cat.name : 'sin clasificación'}</span>
-            <div class="actions">
-              <button class="admin-btn admin-btn-sm" data-edit-card="${c.id}">Editar</button>
-              <button class="admin-btn admin-btn-sm admin-btn-danger" data-del-card="${c.id}">Eliminar</button>
+          <article class="admin-card">
+            <div class="admin-card-visual">
+              ${c.coverImage
+                ? `<img src="${c.coverImage}" alt="" loading="lazy">`
+                : '<span><i class="fa-regular fa-image"></i></span>'}
+              <span class="admin-card-order">#${c.order || 1}</span>
             </div>
-          </div>`;
-      }).join('')}
+            <div class="admin-card-info">
+              <span class="admin-card-category">${cat ? cat.name : 'Sin clasificación'}</span>
+              <h4>${c.title || '(sin título)'}</h4>
+              <p>${c.subtitle || 'Sin descripción'}</p>
+              <span class="admin-card-meta"><i class="fa-regular fa-square-plus"></i> ${blockCount} ${blockCount === 1 ? 'elemento' : 'elementos'} de contenido</span>
+              <div class="admin-card-actions">
+                <button class="admin-btn admin-btn-sm" data-edit-card="${c.id}"><i class="fa-regular fa-pen-to-square"></i> Editar</button>
+                <button class="admin-icon-btn" data-del-card="${c.id}" aria-label="Eliminar ${c.title || 'tarjeta'}" title="Eliminar tarjeta"><i class="fa-regular fa-trash-can"></i></button>
+              </div>
+            </div>
+          </article>`;
+      }).join('')}</div>` : '<p class="admin-empty">Todavía no hay tarjetas. Usa “Nueva tarjeta” para crear la primera.</p>'}
     </div>`;
 
   document.getElementById('new-card-btn').addEventListener('click', () => renderCardEditor(null));
@@ -151,45 +259,112 @@ async function renderCardEditor(card) {
   const blocks = card && card.blocks ? JSON.parse(JSON.stringify(card.blocks)) : [];
 
   content.innerHTML = `
-    <div class="admin-form">
-      <h4 style="color:var(--gold);margin-bottom:12px;">${card ? 'Editar tarjeta' : 'Nueva tarjeta'}</h4>
-      <input type="text" id="card-title" placeholder="Título" value="${card ? card.title || '' : ''}" style="margin-bottom:8px;">
-      <input type="text" id="card-subtitle" placeholder="Subtítulo" value="${card ? card.subtitle || '' : ''}" style="margin-bottom:8px;">
-      <select id="card-category" style="margin-bottom:8px;">
-        ${cachedCategories.map(c => `<option value="${c.id}" ${card && card.categoryId === c.id ? 'selected' : ''}>${c.name}</option>`).join('')}
-      </select>
-      <input type="number" id="card-order" placeholder="Orden" value="${card ? card.order || 1 : 1}" style="margin-bottom:12px;">
-
-      <label style="display:block;color:var(--gold);font-size:0.85rem;margin-bottom:6px;">Ruta de imagen de portada</label>
-      <input type="text" id="cover-url" placeholder="Ej: src/assets/lib/imggg01.jpg" value="${card ? card.coverImage || '' : ''}" style="margin-bottom:12px;">
-
-      <h4 style="color:var(--gold);margin:20px 0 10px;">Bloques de contenido</h4>
-      <div id="blocks-container"></div>
-      <button class="admin-btn admin-btn-sm" id="add-block-btn" style="margin-bottom:16px;">+ Agregar bloque</button>
-
-      <div style="display:flex;gap:10px;margin-top:16px;">
-        <button class="admin-btn" id="save-card-btn">Guardar</button>
-        <button class="admin-btn admin-btn-danger" id="cancel-card-btn">Cancelar</button>
+    <div class="admin-page-header admin-editor-header">
+      <div>
+        <button class="admin-back" id="back-card-list-btn"><i class="fa-solid fa-arrow-left"></i> Volver a tarjetas</button>
+        <span class="admin-eyebrow">${card ? 'EDICIÓN DE CONTENIDO' : 'NUEVO CONTENIDO'}</span>
+        <h2>${card ? 'Editar tarjeta' : 'Crear tarjeta'}</h2>
+        <p>Completa los datos y organiza el contenido que verán tus visitantes.</p>
       </div>
+    </div>
+    <section class="admin-panel">
+      <div class="admin-panel-heading">
+        <span class="admin-step">01</span>
+        <div><h3>Información principal</h3><p>Identifica esta tarjeta y dónde aparecerá.</p></div>
+      </div>
+      <div class="admin-form admin-fields-grid">
+        <div class="admin-field">
+          <label for="card-title">Título</label>
+          <input type="text" id="card-title" placeholder="Ej. Jardín principal" value="${card ? card.title || '' : ''}">
+        </div>
+        <div class="admin-field">
+          <label for="card-subtitle">Descripción breve</label>
+          <input type="text" id="card-subtitle" placeholder="Una frase sobre este espacio" value="${card ? card.subtitle || '' : ''}">
+        </div>
+        <div class="admin-field">
+          <label for="card-category">Clasificación</label>
+          <select id="card-category">
+            ${cachedCategories.map(c => `<option value="${c.id}" ${card && card.categoryId === c.id ? 'selected' : ''}>${c.name}</option>`).join('')}
+          </select>
+        </div>
+        <div class="admin-field">
+          <label for="card-order">Orden de aparición</label>
+          <input type="number" id="card-order" min="1" placeholder="1" value="${card ? card.order || 1 : 1}">
+        </div>
+        <div class="admin-field admin-field-full">
+          <label for="cover-url">Imagen de portada</label>
+          <input type="text" id="cover-url" placeholder="src/assets/lib/nombre-imagen.jpg" value="${card ? card.coverImage || '' : 'src/assets/lib/'}">
+          <small class="admin-help">Escribe la ruta de una imagen incluida en el proyecto.</small>
+        </div>
+      </div>
+    </section>
+    <section class="admin-panel">
+      <div class="admin-panel-heading">
+        <span class="admin-step">02</span>
+        <div><h3>Contenido de la tarjeta</h3><p>Añade encabezados, texto, imágenes o videos en el orden deseado.</p></div>
+      </div>
+      <div id="blocks-container"></div>
+      <div class="admin-add-block">
+        <select id="block-type-select" aria-label="Tipo de contenido">
+          <option value="" selected disabled>Selecciona un tipo de contenido</option>
+          <option value="heading">Encabezado</option>
+          <option value="paragraph">Texto</option>
+          <option value="image">Imagen</option>
+          <option value="video">Video</option>
+        </select>
+        <button class="admin-btn" id="add-block-btn" disabled>+ Agregar contenido</button>
+      </div>
+    </section>
+    <div class="admin-form-actions">
+      <button class="admin-btn admin-btn-save" id="save-card-btn"><i class="fa-regular fa-floppy-disk"></i> Guardar tarjeta</button>
+      <button class="admin-cancel" id="cancel-card-btn">Cancelar</button>
     </div>`;
 
   const blocksContainer = document.getElementById('blocks-container');
+  const blockTypeSelect = document.getElementById('block-type-select');
+  const addBlockButton = document.getElementById('add-block-btn');
+  const blockLabels = {
+    heading: 'Encabezado',
+    paragraph: 'Texto',
+    image: 'Imagen',
+    video: 'Video'
+  };
 
   function renderBlocks() {
     blocksContainer.innerHTML = '';
+    if (!blocks.length) {
+      blocksContainer.innerHTML = '<p class="admin-empty">Todavía no hay contenido. Selecciona un tipo y agrégalo.</p>';
+      return;
+    }
+
     blocks.forEach((b, idx) => {
       const div = document.createElement('div');
       div.className = 'block-editor';
       div.innerHTML = `
-        <button class="remove-block" data-remove="${idx}">&times;</button>
-        <div class="block-type">${b.type}</div>
-        ${b.type === 'heading' || b.type === 'paragraph'
-          ? `<textarea rows="${b.type === 'paragraph' ? 3 : 1}" data-block-input="${idx}">${b.value || ''}</textarea>`
-          : b.type === 'video'
-            ? `<input type="text" data-block-input="${idx}" placeholder="URL de YouTube/Vimeo" value="${b.value || ''}">`
-            : `<input type="text" data-block-input="${idx}" placeholder="Ruta de imagen, ej: src/assets/lib/foto.jpg" value="${b.value || ''}">`
-        }
+        <div class="block-editor-heading">
+          <div class="block-type">${blockLabels[b.type] || b.type}</div>
+          <button type="button" class="remove-block" data-remove="${idx}" aria-label="Eliminar ${blockLabels[b.type] || 'bloque'}">Eliminar</button>
+        </div>
+        <div class="block-field"></div>
       `;
+      const field = div.querySelector('.block-field');
+      if (b.type === 'heading' || b.type === 'paragraph') {
+        const textarea = document.createElement('textarea');
+        textarea.rows = b.type === 'paragraph' ? 3 : 1;
+        textarea.placeholder = b.type === 'heading' ? 'Escribe el encabezado' : 'Escribe el texto';
+        textarea.value = b.value || '';
+        textarea.dataset.blockInput = idx;
+        field.appendChild(textarea);
+      } else {
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.dataset.blockInput = idx;
+        input.placeholder = b.type === 'video'
+          ? 'https://www.youtube.com/embed/VIDEO_ID'
+          : 'src/assets/lib/nombre-imagen.jpg';
+        input.value = b.value || '';
+        field.appendChild(input);
+      }
       blocksContainer.appendChild(div);
     });
 
@@ -199,8 +374,8 @@ async function renderCardEditor(card) {
       });
     });
     blocksContainer.querySelectorAll('[data-remove]').forEach(btn => {
-      btn.addEventListener('click', e => {
-        blocks.splice(e.target.dataset.remove, 1);
+      btn.addEventListener('click', () => {
+        blocks.splice(Number(btn.dataset.remove), 1);
         renderBlocks();
       });
     });
@@ -208,10 +383,16 @@ async function renderCardEditor(card) {
 
   renderBlocks();
 
-  document.getElementById('add-block-btn').addEventListener('click', () => {
-    const type = prompt('Tipo de bloque: heading, paragraph, image, video');
+  blockTypeSelect.addEventListener('change', () => {
+    addBlockButton.disabled = !blockTypeSelect.value;
+  });
+  addBlockButton.addEventListener('click', () => {
+    const type = blockTypeSelect.value;
     if (!['heading', 'paragraph', 'image', 'video'].includes(type)) return;
-    blocks.push({ type, value: '' });
+    const value = type === 'image' ? 'src/assets/lib/' : type === 'video' ? 'https://www.youtube.com/embed/' : '';
+    blocks.push({ type, value });
+    blockTypeSelect.value = '';
+    addBlockButton.disabled = true;
     renderBlocks();
   });
 
@@ -238,5 +419,6 @@ async function renderCardEditor(card) {
     renderCardsList();
   });
 
+  document.getElementById('back-card-list-btn').addEventListener('click', renderCardsList);
   document.getElementById('cancel-card-btn').addEventListener('click', renderCardsList);
 }

@@ -18,6 +18,7 @@
       <a href="#ubicacion">Ubicación</a>
       <a href="#contacto">Contacto</a>
     </div>
+    <a class="nav-cta" href="#contacto">Cotizar evento <i class="fa-solid fa-arrow-right"></i></a>
     <div class="menu-toggle" id="menu-toggle"><i class="fa-solid fa-bars"></i></div>
   </nav>
 </header>
@@ -25,25 +26,31 @@
 <section class="hero" id="inicio">
   <div class="hero-overlay"></div>
   <div class="hero-content">
-    <img src="src/assets/GoldenGardenDarckTheme.png" class="LogoEmpresa" alt="Golden Garden"/>
-    <h1>Creamos recuerdos <span>dorados</span> que perduran para siempre.</h1>
-    <p class="pfraseInicio">Un espacio único para tus momentos más importantes.</p>
+    <p class="hero-eyebrow"><span></span> JARDÍN DE EVENTOS · GUATEMALA</p>
+    <h1>Un escenario único para celebrar <span>momentos inolvidables.</span></h1>
+    <p class="pfraseInicio">Celebra a tu manera. Nosotros hacemos especial cada momento.</p>
     <div class="hero-actions">
-      <a href="#contacto" class="btn-primary">Cotizar Evento</a>
-      <a href="#catalogo" class="btn-secondary">Ver instalaciones</a>
+      <a href="#contacto" class="btn-primary">Cotiza tu evento <i class="fa-solid fa-arrow-right"></i></a>
+      <a href="#catalogo" class="btn-secondary">Explorar espacios</a>
     </div>
   </div>
+  <a class="hero-scroll" href="#catalogo" aria-label="Desplazarse al catálogo"><i class="fa-solid fa-arrow-down"></i></a>
 </section>
 
-<div class="filter-bar" id="filter-bar">
+<div class="filter-bar" id="filter-bar" aria-label="Filtrar espacios por clasificación">
   <div class="filter-inner">
     <button class="filter-pill active" data-filter="all">Todo</button>
   </div>
 </div>
 
 <main id="catalogo" class="catalog">
+  <div class="catalog-heading">
+    <span class="section-eyebrow">DESCUBRE GOLDEN GARDEN</span>
+    <h2>Un lugar para cada celebración</h2>
+    <p>Explora nuestros espacios y servicios. Encuentra el escenario ideal para tu próximo evento.</p>
+  </div>
   <div id="cards-container" class="cards-grid"></div>
-  <p id="catalog-empty" class="catalog-empty hidden">No hay contenido disponible aún.</p>
+  <p id="catalog-empty" class="catalog-empty hidden">No encontramos espacios en esta clasificación.</p>
 </main>
 
 <section class="section-location" id="ubicacion">
